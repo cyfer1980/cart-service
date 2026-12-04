@@ -1,0 +1,42 @@
+{
+    "name": "sport-shop/cart-service",
+    "description": "Микросервис расчёта корзины магазина спортивного питания и мерча",
+    "type": "project",
+    "require": {
+        "php": ">=8.2",
+        "ext-ctype": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "yiisoft/yii2": "2.0.55"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "app\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "tests\\": "tests/"
+        }
+    },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://asset-packagist.org"
+        }
+    ],
+    "config": {
+        "allow-plugins": {
+            "yiisoft/yii2-composer": true
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "scripts": {
+        "serve": "php -S 127.0.0.1:8080 -t public public/router.php",
+        "test": "phpunit"
+    }
+}

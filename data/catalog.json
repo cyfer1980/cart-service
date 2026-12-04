@@ -1,0 +1,55 @@
+{
+    "legal_entities": [
+        {"id": 1, "name": "ООО Спорт"},
+        {"id": 2, "name": "ООО Мерч"}
+    ],
+    "categories": [
+        {"id": 1, "name": "Спортивное питание", "parent_id": null, "is_active": true},
+        {"id": 2, "name": "Протеины", "parent_id": 1, "is_active": true},
+        {"id": 3, "name": "Креатин", "parent_id": 1, "is_active": true},
+        {"id": 4, "name": "Батончики", "parent_id": 1, "is_active": true},
+        {"id": 5, "name": "Мерч", "parent_id": null, "is_active": true},
+        {"id": 6, "name": "Одежда", "parent_id": 5, "is_active": true},
+        {"id": 7, "name": "Аксессуары", "parent_id": 5, "is_active": true},
+        {"id": 8, "name": "Архив", "parent_id": null, "is_active": false},
+        {"id": 9, "name": "Архивные протеины", "parent_id": 8, "is_active": true}
+    ],
+    "products": [
+        {"id": 1, "name": "Whey Protein 900 г", "price": 3490, "category_ids": [2], "legal_entity_id": 1, "is_active": true},
+        {"id": 2, "name": "Креатин 300 г", "price": 1590, "category_ids": [3], "legal_entity_id": 1, "is_active": true},
+        {"id": 3, "name": "Шейкер 700 мл", "price": 490, "category_ids": [7], "legal_entity_id": 2, "is_active": true},
+        {"id": 4, "name": "Футболка Sport Edition", "price": 1990, "category_ids": [6], "legal_entity_id": 2, "is_active": true},
+        {"id": 5, "name": "Энергетический батончик", "price": 190, "category_ids": [4], "legal_entity_id": 1, "is_active": true},
+        {"id": 6, "name": "Спортивная сумка", "price": 2490, "category_ids": [7, 6], "legal_entity_id": 2, "is_active": true},
+        {"id": 7, "name": "Протеин (архив)", "price": 2990, "category_ids": [2], "legal_entity_id": 1, "is_active": false}
+    ],
+    "category_promotions": [
+        {"id": 1, "category_id": 1, "percent": 5, "starts_at": "2020-01-01", "ends_at": "2035-12-31", "is_active": true},
+        {"id": 2, "category_id": 2, "percent": 10, "starts_at": "2020-01-01", "ends_at": "2035-12-31", "is_active": true},
+        {"id": 3, "category_id": 3, "percent": 20, "starts_at": "2019-01-01", "ends_at": "2019-12-31", "is_active": true},
+        {"id": 4, "category_id": 4, "percent": 25, "starts_at": "2020-01-01", "ends_at": "2035-12-31", "is_active": false},
+        {"id": 5, "category_id": 5, "percent": 15, "starts_at": "2020-01-01", "ends_at": "2035-12-31", "is_active": true},
+        {"id": 6, "category_id": 6, "percent": 15, "starts_at": "2020-01-01", "ends_at": "2035-12-31", "is_active": true},
+        {"id": 7, "category_id": 7, "percent": 30, "starts_at": "2026-06-01", "ends_at": "2026-06-30", "is_active": true},
+        {"id": 8, "category_id": 8, "percent": 70, "starts_at": "2020-01-01", "ends_at": "2035-12-31", "is_active": true},
+        {"id": 9, "category_id": 9, "percent": 60, "starts_at": "2020-01-01", "ends_at": "2035-12-31", "is_active": true}
+    ],
+    "promo_codes": [
+        {"code": "SPORT10", "percent": 10, "starts_at": "2020-01-01", "ends_at": "2035-12-31", "min_amount": null, "is_active": true},
+        {"code": "BIG15", "percent": 15, "starts_at": "2020-01-01", "ends_at": "2035-12-31", "min_amount": 5000, "is_active": true},
+        {"code": "NEW5", "percent": 5, "starts_at": "2020-01-01", "ends_at": "2035-12-31", "min_amount": 1000, "is_active": true},
+        {"code": "DEAD20", "percent": 20, "starts_at": "2020-01-01", "ends_at": "2035-12-31", "min_amount": null, "is_active": false},
+        {"code": "FUTURE30", "percent": 30, "starts_at": "2036-01-01", "ends_at": "2036-12-31", "min_amount": null, "is_active": true},
+        {"code": "PAST30", "percent": 30, "starts_at": "2018-01-01", "ends_at": "2018-12-31", "min_amount": null, "is_active": true}
+    ],
+    "gifts": [
+        {"id": 1, "name": "Шейкер", "threshold": 3000},
+        {"id": 2, "name": "Спортивная бутылка", "threshold": 7000},
+        {"id": 3, "name": "Спортивная сумка", "threshold": 12000}
+    ],
+    "delivery": {
+        "standard": {"price": 350, "free_from": 5000},
+        "express": {"price": 700, "free_from": null}
+    },
+    "registered_customer_discount_percent": 5
+}
