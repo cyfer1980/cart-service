@@ -40,9 +40,17 @@ export interface PaymentInfo {
     amount: number;
 }
 
+export interface PromoNotice {
+    code: string;
+    applied: false;
+    status: string;
+    message: string;
+}
+
 export interface CalculationData {
     currency: string;
     timezone: string;
+    promo: PromoNotice | null;
     items: CalculatedItem[];
     summary: {
         original_total: number;

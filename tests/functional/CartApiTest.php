@@ -138,8 +138,19 @@ final class CartApiTest extends TestCase
     public function testPromoErrors(): void
     {
         $unknown = $this->post($this->payload(promo: 'NOPE'));
-        $this->assertSame(422, $unknown['status']);
-        $this->assertSame('PROMO_NOT_FOUND', $unknown['body']['error']['code']);
+        $plain = $this->post($this->payload());
+        $this->assertSame(200, $unknown['status']);
+        $this->assertTrue($unknown['body']['success']);
+        $this->assertSame($plain['body']['data']['summary'], $unknown['body']['data']['summary']);
+        $this->assertSame($plain['body']['data']['items'], $unknown['body']['data']['items']);
+        $this->assertSame($plain['body']['data']['payments'], $unknown['body']['data']['payments']);
+        $this->assertSame([
+            'code' => 'NOPE',
+            'applied' => false,
+            'status' => 'PROMO_NOT_FOUND',
+            'message' => 'Промокод не найден',
+        ], $unknown['body']['data']['promo']);
+        $this->assertNull($plain['body']['data']['promo']);
 
         $inactive = $this->post($this->payload(promo: 'DEAD20'));
         $this->assertSame('PROMO_INACTIVE', $inactive['body']['error']['code']);

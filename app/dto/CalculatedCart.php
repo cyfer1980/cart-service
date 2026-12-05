@@ -22,6 +22,7 @@ final readonly class CalculatedCart
         public ?GiftOffer $gift,
         public DeliveryQuote $delivery,
         public array $payments,
+        public ?PromoNotice $promoNotice = null,
     ) {
     }
 
@@ -35,6 +36,7 @@ final readonly class CalculatedCart
         return [
             'currency' => 'RUB',
             'timezone' => MoscowTime::ZONE,
+            'promo' => $this->promoNotice?->toArray(),
             'items' => array_map(
                 static fn (CalculatedLine $line): array => $line->toArray(),
                 $this->items,

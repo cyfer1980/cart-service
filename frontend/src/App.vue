@@ -15,7 +15,8 @@ const error = ref<ApiError | null>(null);
 let timer = 0;
 let requestSeq = 0;
 
-const promoFailed = computed(() => error.value?.code.startsWith('PROMO_') ?? false);
+const promoNotice = computed(() => result.value?.promo?.message ?? null);
+const promoFailed = computed(() => (error.value?.code.startsWith('PROMO_') ?? false) || promoNotice.value !== null);
 
 const lines = computed(() =>
     items.value.map((item) => {
@@ -199,7 +200,10 @@ onMounted(schedule);
                         <input v-model="registered" type="checkbox" />
                     </label>
                     <label class="field">
-                        Промокод
+                        <span class="field-head">
+                            <span>Промокод</span>
+                            <span v-if="promoNotice" class="field-note">{{ promoNotice }}</span>
+                        </span>
                         <input
                             v-model="promoCode"
                             type="text"

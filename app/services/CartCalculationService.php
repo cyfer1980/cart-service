@@ -74,8 +74,12 @@ final class CartCalculationService
         }
 
         $promo = null;
+        $promoNotice = null;
         if ($input->promoCode !== null) {
-            $promo = $this->promoCodes->requireValid($catalog, $input->promoCode, $eligibleAmount);
+            $promo = $this->promoCodes->findApplicable($catalog, $input->promoCode, $eligibleAmount);
+            if ($promo === null) {
+                $promoNotice = $this->promoCodes->notFound($input->promoCode);
+            }
         }
 
         if ($promo !== null) {
@@ -153,6 +157,7 @@ final class CartCalculationService
             $this->gifts->choose($catalog, $productsTotal),
             $this->delivery->calculate($catalog, $input->delivery, $productsTotal),
             $paymentRows,
+            $promoNotice,
         );
     }
 }

@@ -6,6 +6,7 @@ namespace app\services;
 
 use app\dto\Catalog;
 use app\dto\PromoCode;
+use app\dto\PromoNotice;
 use app\exceptions\CartException;
 use app\exceptions\ErrorCode;
 
@@ -16,19 +17,17 @@ final class PromoCodeService
     }
 
     /**
+     * Код отсутствует в каталоге — это не отказ всего расчёта.
+     * Выключенный, недействующий и не добравший сумму код по-прежнему прерывает расчёт.
+     *
      * @param int $eligibleAmount сумма товаров после акций и скидки покупателя, до промокода
      */
-    public function requireValid(Catalog $catalog, string $code, int $eligibleAmount): PromoCode
+    public function findApplicable(Catalog $catalog, string $code, int $eligibleAmount): ?PromoCode
     {
         $normalized = PromoCode::normalize($code);
         $promo = $catalog->promoCode($normalized);
         if ($promo === null) {
-            throw new CartException(
-                ErrorCode::PROMO_NOT_FOUND,
-                'Промокод не найден',
-                422,
-                ['code' => trim($code)],
-            );
+            return null;
         }
 
         if (!$promo->isActive) {
@@ -80,5 +79,10 @@ final class PromoCodeService
         }
 
         return $promo;
+    }
+
+    public function notFound(string $code): PromoNotice
+    {
+        return new PromoNotice(trim($code), ErrorCode::PROMO_NOT_FOUND, 'Промокод не найден');
     }
 }

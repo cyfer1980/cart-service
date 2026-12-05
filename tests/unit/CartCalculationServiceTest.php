@@ -229,12 +229,23 @@ final class CartCalculationServiceTest extends TestCase
         $this->assertSame(422, $error->statusCode);
     }
 
-    public function testUnknownPromo(): void
+    public function testUnknownPromoStillCalculates(): void
     {
-        $error = $this->expectCart(function (): void {
-            CartHarness::cart([[1, 1]], promoCode: 'NOPE');
-        });
-        $this->assertSame(ErrorCode::PROMO_NOT_FOUND, $error->errorCode);
+        $without = CartHarness::calculate([[1, 1]]);
+        $unknown = CartHarness::calculate([[1, 1]], promoCode: 'NOPE');
+
+        $this->assertConsistent($unknown);
+        $this->assertSame($without['items'], $unknown['items']);
+        $this->assertSame($without['summary'], $unknown['summary']);
+        $this->assertSame($without['payments'], $unknown['payments']);
+        $this->assertNull($without['promo']);
+        $this->assertSame([
+            'code' => 'NOPE',
+            'applied' => false,
+            'status' => ErrorCode::PROMO_NOT_FOUND,
+            'message' => 'Промокод не найден',
+        ], $unknown['promo']);
+        $this->assertSame(0, $unknown['summary']['promo_discount']);
     }
 
     public function testPromoBeforeStartAndAfterEnd(): void

@@ -186,6 +186,15 @@ h2 {
 
 label.field { display: grid; gap: 6px; font-size: 14px; }
 
+.field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.field-note { color: var(--danger); }
+
 input[type="text"], .delivery-option { border-radius: 14px; }
 
 input[type="text"] {
