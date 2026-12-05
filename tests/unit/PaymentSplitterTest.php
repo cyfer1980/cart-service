@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace tests\unit;
 
 use app\services\PaymentSplitter;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 final class PaymentSplitterTest extends TestCase
@@ -66,5 +67,34 @@ final class PaymentSplitterTest extends TestCase
     public function testZeroWeightsAreIgnored(): void
     {
         $this->assertSame([2 => 10], $this->splitter->split(10, [1 => 0, 2 => 5]));
+    }
+
+    public function testNoPositiveWeightsProduceNoShares(): void
+    {
+        $this->assertSame([], $this->splitter->split(10, []));
+        $this->assertSame([], $this->splitter->split(10, [1 => 0, 2 => 0]));
+    }
+
+    public function testSingleParticipantTakesTheWholeAmount(): void
+    {
+        $this->assertSame([4 => 7], $this->splitter->split(7, [4 => 3]));
+    }
+
+    public function testRejectsNegativeAmount(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->splitter->split(-1, [1 => 1]);
+    }
+
+    public function testRejectsNegativeWeight(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->splitter->split(10, [1 => -1]);
+    }
+
+    public function testRejectsNonIntegerParticipantId(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->splitter->split(10, ['shop' => 1]);
     }
 }

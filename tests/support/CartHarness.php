@@ -36,8 +36,13 @@ final class CartHarness
         $clock ??= self::clock('2026-06-15 12:00:00');
         $catalogPath ??= dirname(__DIR__) . '/fixtures/catalog.json';
 
+        return self::assemble(new CatalogRepository($catalogPath), $clock);
+    }
+
+    private static function assemble(CatalogRepository $catalogs, ClockInterface $clock): CartCalculationService
+    {
         return new CartCalculationService(
-            new CatalogRepository($catalogPath),
+            $catalogs,
             new DiscountCalculator($clock),
             new PromoCodeService($clock),
             new GiftCalculator(),

@@ -433,6 +433,49 @@ final class CartCalculationServiceTest extends TestCase
         $this->assertSame(14, $inactive->details['product_id']);
     }
 
+    public function testPromoThatRoundsToZeroLeavesNoDiscountRow(): void
+    {
+        $data = $this->calculateCatalog(
+            [
+                $this->productRow(1, 'Мелочь', 1, 1),
+            ],
+            [[1, 1]],
+            [
+                [
+                    'code' => 'TINY',
+                    'percent' => 10,
+                    'starts_at' => '2026-01-01',
+                    'ends_at' => '2026-12-31',
+                    'min_amount' => null,
+                    'is_active' => true,
+                ],
+            ],
+            'tiny',
+        );
+
+        $this->assertSame([], $data['items'][0]['discounts']);
+        $this->assertSame(1, $data['items'][0]['final_total']);
+        $this->assertSame(0, $data['summary']['promo_discount']);
+        $this->assertNull($data['promo']);
+        $this->assertSame(1, $data['payments'][0]['amount']);
+    }
+
+    public function testZeroPriceLineDoesNotCreatePayment(): void
+    {
+        $data = $this->calculateCatalog(
+            [
+                $this->productRow(1, 'Нулевой', 0, 1),
+                $this->productRow(2, 'Платный', 500, 2),
+            ],
+            [[1, 1], [2, 1]],
+        );
+
+        $this->assertSame([
+            ['legal_entity_id' => 2, 'legal_entity_name' => 'ООО Мерч', 'amount' => 500],
+        ], $data['payments']);
+        $this->assertSame(500, $data['summary']['products_total']);
+    }
+
     public function testSameInputIsDeterministic(): void
     {
         $first = CartHarness::calculate([[17, 2], [4, 3]], true, 'sport10', 'express');
@@ -485,6 +528,59 @@ final class CartCalculationServiceTest extends TestCase
         if ($summary['gift'] !== null) {
             $this->assertSame(0, $summary['gift']['price']);
         }
+    }
+
+    /**
+     * @param list<array<string, mixed>> $products
+     * @param list<array{0: int, 1: int}> $items
+     * @param list<array<string, mixed>> $promoCodes
+     * @return array<string, mixed>
+     */
+    private function calculateCatalog(array $products, array $items, array $promoCodes = [], ?string $promoCode = null): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'catalog');
+        if ($path === false) {
+            $this->fail('Не удалось создать временный каталог.');
+        }
+
+        $encoded = json_encode([
+            'legal_entities' => [
+                ['id' => 1, 'name' => 'ООО Спорт'],
+                ['id' => 2, 'name' => 'ООО Мерч'],
+            ],
+            'categories' => [],
+            'products' => $products,
+            'category_promotions' => [],
+            'promo_codes' => $promoCodes,
+            'gifts' => [],
+            'delivery' => [
+                'standard' => ['price' => 350, 'free_from' => 5000],
+                'express' => ['price' => 700, 'free_from' => null],
+            ],
+            'registered_customer_discount_percent' => 0,
+        ], JSON_THROW_ON_ERROR);
+        file_put_contents($path, $encoded);
+
+        try {
+            return CartHarness::calculate($items, promoCode: $promoCode, catalogPath: $path);
+        } finally {
+            unlink($path);
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function productRow(int $id, string $name, int $price, int $legalEntityId): array
+    {
+        return [
+            'id' => $id,
+            'name' => $name,
+            'price' => $price,
+            'category_ids' => [],
+            'legal_entity_id' => $legalEntityId,
+            'is_active' => true,
+        ];
     }
 
     private function expectCart(callable $action): CartException

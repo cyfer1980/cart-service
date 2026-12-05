@@ -44,4 +44,16 @@ final class MoneyTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         Money::applyPercent(100, 101);
     }
+
+    public function testRejectsNegativePercent(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Money::applyPercent(100, -1);
+    }
+
+    public function testRejectsNegativeAmount(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Money::applyPercent(-1, 10);
+    }
 }
