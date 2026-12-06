@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { calculateCart } from './api';
-import { findProduct, shelf } from './catalog';
+import { findProduct, shelf, type ProductIcon } from './catalog';
+import Icon from './Icon.vue';
 import type { ApiError, CalculationData, CartItemInput, DiscountLine } from './types';
 
 const items = ref<CartItemInput[]>([{ productId: 1, quantity: 2 }]);
@@ -27,6 +28,8 @@ const lines = computed(() =>
             name: calculated?.name ?? product?.name ?? `Товар ${item.productId}`,
             unitPrice: calculated?.unit_price ?? product?.price ?? 0,
             legalEntity: product?.legalEntity ?? '',
+            image: product?.image ?? '',
+            icon: (product?.icon ?? 'bag') as ProductIcon,
             discounts: calculated?.discounts ?? [],
             finalTotal: calculated?.final_total ?? null,
         };
@@ -145,7 +148,7 @@ onMounted(schedule);
     <div class="page">
         <header class="top">
             <div class="brand">
-                <div class="mark">АТ</div>
+                <div class="mark"><Icon name="runner" /></div>
                 <div>
                     <p class="eyebrow">Спортивное питание и мерч</p>
                     <h1>Корзина</h1>
@@ -156,18 +159,35 @@ onMounted(schedule);
 
         <main class="layout">
             <section class="panel shop">
-                <h2>Каталог</h2>
+                <h2><Icon name="catalog" /> Каталог</h2>
                 <div class="shelf">
-                    <button v-for="product in shelf" :key="product.id" type="button" @click="addProduct(product.id)">
-                        <strong>{{ product.name }}</strong>
-                        <div class="meta">{{ rub(product.price) }} · {{ product.legalEntity }}</div>
+                    <button
+                        v-for="product in shelf"
+                        :key="product.id"
+                        type="button"
+                        class="product-card"
+                        :style="{ '--photo': `url(${product.image})` }"
+                        @click="addProduct(product.id)"
+                    >
+                        <span class="product-badge"><Icon :name="product.icon" /></span>
+                        <span class="product-copy">
+                            <strong>{{ product.name }}</strong>
+                            <span class="product-price">{{ rub(product.price) }}</span>
+                            <span class="meta">{{ product.legalEntity }}</span>
+                        </span>
                     </button>
                 </div>
 
-                <h2>Состав</h2>
-                <p v-if="lines.length === 0" class="empty">Корзина пустая. Добавьте товар из каталога.</p>
+                <h2><Icon name="cart" /> Состав</h2>
+                <p v-if="lines.length === 0" class="empty">
+                    <Icon name="bag" />
+                    <span>Корзина пустая. Добавьте товар из каталога.</span>
+                </p>
                 <article v-for="line in lines" :key="line.productId" class="cart-line">
-                    <div>
+                    <div class="thumb" :style="line.image ? { '--photo': `url(${line.image})` } : undefined">
+                        <Icon :name="line.icon" />
+                    </div>
+                    <div class="line-body">
                         <strong class="line-title">{{ line.name }}</strong>
                         <div class="meta">
                             {{ rub(line.unitPrice) }} за шт.
@@ -181,7 +201,7 @@ onMounted(schedule);
                         </div>
                     </div>
                     <div class="controls">
-                        <button class="step" type="button" @click="step(line.productId, -1)" aria-label="Уменьшить">−</button>
+                        <button class="step" type="button" @click="step(line.productId, -1)" aria-label="Уменьшить"><Icon name="minus" /></button>
                         <input
                             class="qty"
                             :value="line.quantity"
@@ -189,19 +209,19 @@ onMounted(schedule);
                             aria-label="Количество"
                             @input="onQtyInput(line.productId, $event)"
                         />
-                        <button class="step" type="button" @click="step(line.productId, 1)" aria-label="Увеличить">+</button>
-                        <button class="icon-btn" type="button" @click="removeItem(line.productId)" aria-label="Удалить">×</button>
+                        <button class="step" type="button" @click="step(line.productId, 1)" aria-label="Увеличить"><Icon name="plus" /></button>
+                        <button class="icon-btn" type="button" @click="removeItem(line.productId)" aria-label="Удалить"><Icon name="trash" /></button>
                     </div>
                 </article>
 
                 <div class="options">
                     <label class="switch">
-                        <span>Зарегистрированный покупатель</span>
+                        <span class="with-icon"><Icon name="user" /> Зарегистрированный покупатель</span>
                         <input v-model="registered" type="checkbox" />
                     </label>
                     <label class="field">
                         <span class="field-head">
-                            <span>Промокод</span>
+                            <span class="with-icon"><Icon name="ticket" /> Промокод</span>
                             <span v-if="promoNotice" class="field-note">{{ promoNotice }}</span>
                         </span>
                         <input
@@ -219,15 +239,17 @@ onMounted(schedule);
                             :class="{ active: delivery === 'standard' }"
                             @click="delivery = 'standard'"
                         >
+                            <span class="delivery-icon"><Icon name="truck" /></span>
                             <strong>Стандарт</strong>
                             <div class="meta">Обычная доставка</div>
                         </button>
                         <button
                             type="button"
-                            class="delivery-option"
+                            class="delivery-option express"
                             :class="{ active: delivery === 'express' }"
                             @click="delivery = 'express'"
                         >
+                            <span class="delivery-icon"><Icon name="bolt" /></span>
                             <strong>Экспресс</strong>
                             <div class="meta">Всегда платная</div>
                         </button>
@@ -236,7 +258,8 @@ onMounted(schedule);
             </section>
 
             <aside class="panel summary">
-                <h2>Расчёт</h2>
+                <div class="summary-banner"></div>
+                <h2><Icon name="receipt" /> Расчёт</h2>
                 <p v-if="loading" class="status">Считаем корзину…</p>
                 <p v-else-if="error" class="status error">{{ error.message }}</p>
                 <p v-else-if="result" class="status">Расчёт обновлён</p>
@@ -267,18 +290,21 @@ onMounted(schedule);
                     </div>
 
                     <div class="gift">
-                        <template v-if="result.summary.gift">
-                            <strong>Подарок: {{ result.summary.gift.name }}</strong>
-                            <div class="meta">Не увеличивает сумму и не входит в платежи</div>
-                        </template>
-                        <template v-else>
-                            <strong>Подарка пока нет</strong>
-                            <div class="meta">Подарок появится здесь, когда сервис его назначит</div>
-                        </template>
+                        <span class="gift-icon"><Icon name="gift" /></span>
+                        <div>
+                            <template v-if="result.summary.gift">
+                                <strong>Подарок: {{ result.summary.gift.name }}</strong>
+                                <div class="meta">Не увеличивает сумму и не входит в платежи</div>
+                            </template>
+                            <template v-else>
+                                <strong>Подарка пока нет</strong>
+                                <div class="meta">Подарок появится здесь, когда сервис его назначит</div>
+                            </template>
+                        </div>
                     </div>
 
                     <div class="pays">
-                        <h3>Оплата по юрлицам</h3>
+                        <h3><Icon name="card" /> Оплата по юрлицам</h3>
                         <div v-for="payment in result.payments" :key="payment.legal_entity_id" class="pay-row">
                             <span>{{ payment.legal_entity_name }}</span>
                             <strong>{{ rub(payment.amount) }}</strong>
