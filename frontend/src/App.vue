@@ -151,7 +151,7 @@ onMounted(schedule);
                 <div class="mark"><Icon name="runner" /></div>
                 <div>
                     <p class="eyebrow">Спортивное питание и мерч</p>
-                    <h1>Корзина</h1>
+                    <h1>Тестовое задание</h1>
                 </div>
             </div>
             <p class="header-note">Скидки считает только сервис. Здесь — состав заказа и детализация ответа.</p>
@@ -178,7 +178,7 @@ onMounted(schedule);
                     </button>
                 </div>
 
-                <h2><Icon name="cart" /> Состав</h2>
+                <h2><Icon name="cart" />Корзина</h2>
                 <p v-if="lines.length === 0" class="empty">
                     <Icon name="bag" />
                     <span>Корзина пустая. Добавьте товар из каталога.</span>

@@ -90,7 +90,7 @@ button:focus-visible, input:focus-visible {
 h1 {
     margin: 0;
     font-family: Bahnschrift, "Segoe UI", sans-serif;
-    font-size: 46px;
+    font-size: 20px;
     line-height: 0.92;
     letter-spacing: -0.04em;
 }
@@ -491,7 +491,7 @@ input.bad { border-color: #e07a6a; background: var(--danger-bg); }
     .layout, .delivery, .top { display: grid; grid-template-columns: 1fr; }
     .header-note { text-align: left; }
     .summary { position: static; }
-    h1 { font-size: 36px; }
+    h1 { font-size: 18px; }
     .page { width: min(1120px, calc(100% - 20px)); }
     .cart-line { grid-template-columns: 74px minmax(0, 1fr); }
     .controls { grid-column: 1 / -1; }
