@@ -181,12 +181,17 @@ final class CartApiTest extends TestCase
         $this->assertSame(200, $response['status']);
         $this->assertTrue($response['body']['success']);
         $data = $response['body']['data'];
-        $this->assertSame(5371, $data['summary']['products_total']);
-        $this->assertSame(5371, $data['summary']['grand_total']);
+        $this->assertSame(5968, $data['summary']['products_total']);
+        $this->assertSame(5968, $data['summary']['grand_total']);
+        $this->assertSame(0, $data['summary']['promo_discount']);
+        $this->assertNull($data['promo']);
         $this->assertSame(0, $data['summary']['delivery']['final_price']);
         $this->assertSame('Шейкер', $data['summary']['gift']['name']);
-        $this->assertSame('SPORT10', $data['items'][0]['discounts'][2]['code']);
-        $this->assertSame(5371, $data['payments'][0]['amount']);
+        $this->assertSame(
+            ['category', 'registered_customer'],
+            array_column($data['items'][0]['discounts'], 'type'),
+        );
+        $this->assertSame(5968, $data['payments'][0]['amount']);
         $this->assertSame(
             $data['summary']['products_total'],
             array_sum(array_column($data['payments'], 'amount')),

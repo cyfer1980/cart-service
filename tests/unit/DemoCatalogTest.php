@@ -18,16 +18,16 @@ final class DemoCatalogTest extends TestCase
         $this->assertSame([
             ['type' => 'category', 'name' => 'Протеины', 'percent' => 10, 'amount' => 698],
             ['type' => 'registered_customer', 'percent' => 5, 'amount' => 314],
-            ['type' => 'promo_code', 'code' => 'SPORT10', 'percent' => 10, 'amount' => 597],
         ], $data['items'][0]['discounts']);
-        $this->assertSame(5371, $data['items'][0]['final_total']);
-        $this->assertSame(5371, $data['summary']['products_total']);
+        $this->assertSame(0, $data['summary']['promo_discount']);
+        $this->assertSame(5968, $data['items'][0]['final_total']);
+        $this->assertSame(5968, $data['summary']['products_total']);
         $this->assertSame(['id' => 1, 'name' => 'Шейкер', 'price' => 0], $data['summary']['gift']);
         $this->assertTrue($data['summary']['delivery']['free_delivery']);
         $this->assertSame(0, $data['summary']['delivery']['final_price']);
-        $this->assertSame(5371, $data['summary']['grand_total']);
+        $this->assertSame(5968, $data['summary']['grand_total']);
         $this->assertSame('ООО Спорт', $data['payments'][0]['legal_entity_name']);
-        $this->assertSame(5371, $data['payments'][0]['amount']);
+        $this->assertSame(5968, $data['payments'][0]['amount']);
     }
 
     public function testExpiredAndInactiveCategoryRulesOnLiveCatalog(): void

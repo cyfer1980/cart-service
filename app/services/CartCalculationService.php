@@ -22,7 +22,8 @@ use app\repositories\CatalogRepository;
  * Считает корзину в фиксированном порядке скидок.
  *
  * Сначала акция категории и скидка зарегистрированного покупателя.
- * Промокод применяется к уже уменьшенной сумме, и его порог берётся с той же базы.
+ * Промокод применяется к уже уменьшенной сумме, но не к позиции с акцией категории.
+ * Порог промокода берётся со всей суммы после предыдущих скидок, включая эти позиции.
  * Подарок, доставка и распределение оплаты зависят от суммы после всех скидок.
  */
 final class CartCalculationService
@@ -95,6 +96,7 @@ final class CartCalculationService
                 $priced['discounts'],
                 $priced['amount'],
                 $product->legalEntityId,
+                $priced['categoryPromotionApplied'],
             );
         }
 
@@ -123,6 +125,7 @@ final class CartCalculationService
 
     /**
      * Процент промокода берётся от суммы строки после предыдущих скидок.
+     * Позиция с акцией категории этот процент не получает.
      * Нулевая скидка после округления до рубля в список скидок не попадает.
      *
      * @param list<CalculatedLine> $lines
@@ -132,6 +135,11 @@ final class CartCalculationService
     {
         $withPromo = [];
         foreach ($lines as $line) {
+            if ($line->categoryPromotionApplied) {
+                $withPromo[] = $line;
+                continue;
+            }
+
             $next = Money::applyPercent($line->finalTotal, $promo->percent);
             $discountAmount = $line->finalTotal - $next;
             $discounts = $line->discounts;
@@ -153,6 +161,7 @@ final class CartCalculationService
                 $discounts,
                 $next,
                 $line->legalEntityId,
+                false,
             );
         }
 

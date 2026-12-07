@@ -300,12 +300,45 @@ final class CartCalculationServiceTest extends TestCase
         $this->assertSame([
             ['type' => 'category', 'name' => 'Протеины', 'percent' => 10, 'amount' => 33],
             ['type' => 'registered_customer', 'percent' => 5, 'amount' => 15],
-            ['type' => 'promo_code', 'code' => 'SPORT10', 'percent' => 10, 'amount' => 28],
         ], $data['items'][0]['discounts']);
-        $this->assertSame(257, $data['items'][0]['final_total']);
+        $this->assertSame(285, $data['items'][0]['final_total']);
         $this->assertSame(333, $data['summary']['original_total']);
-        $this->assertSame(76, $data['summary']['total_discount']);
-        $this->assertSame(257, $data['summary']['products_total']);
+        $this->assertSame(48, $data['summary']['total_discount']);
+        $this->assertSame(0, $data['summary']['promo_discount']);
+        $this->assertSame(285, $data['summary']['products_total']);
+    }
+
+    public function testPromoCodeSkipsItemsWithCategoryPromotion(): void
+    {
+        $data = CartHarness::calculate([[2, 1], [1, 1], [9, 1]], true, 'SPORT10');
+
+        $this->assertConsistent($data);
+        $this->assertNull($data['promo']);
+        $this->assertSame([
+            ['type' => 'category', 'name' => 'Протеины', 'percent' => 10, 'amount' => 200],
+            ['type' => 'registered_customer', 'percent' => 5, 'amount' => 90],
+        ], $data['items'][0]['discounts']);
+        $this->assertSame(1710, $data['items'][0]['final_total']);
+        $this->assertSame([
+            ['type' => 'registered_customer', 'percent' => 5, 'amount' => 50],
+            ['type' => 'promo_code', 'code' => 'SPORT10', 'percent' => 10, 'amount' => 95],
+        ], $data['items'][1]['discounts']);
+        $this->assertSame(855, $data['items'][1]['final_total']);
+        $this->assertSame([
+            ['type' => 'registered_customer', 'percent' => 5, 'amount' => 50],
+            ['type' => 'promo_code', 'code' => 'SPORT10', 'percent' => 10, 'amount' => 95],
+        ], $data['items'][2]['discounts']);
+        $this->assertSame(855, $data['items'][2]['final_total']);
+        $this->assertSame(200, $data['summary']['category_discount']);
+        $this->assertSame(190, $data['summary']['customer_discount']);
+        $this->assertSame(190, $data['summary']['promo_discount']);
+        $this->assertSame(3420, $data['summary']['products_total']);
+
+        $roundedAway = CartHarness::calculate([[25, 1]], promoCode: 'SPORT10');
+        $this->assertSame([], $roundedAway['items'][0]['discounts']);
+        $this->assertSame(10, $roundedAway['items'][0]['final_total']);
+        $this->assertSame(0, $roundedAway['summary']['promo_discount']);
+        $this->assertNull($roundedAway['promo']);
     }
 
     public function testHalfUpOnPositionCostOmitsZeroDiscount(): void

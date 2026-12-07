@@ -18,6 +18,7 @@ final readonly class CalculatedLine
         public array $discounts,
         public int $finalTotal,
         public int $legalEntityId,
+        public bool $categoryPromotionApplied,
     ) {
     }
 

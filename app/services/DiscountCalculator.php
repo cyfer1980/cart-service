@@ -21,15 +21,20 @@ final class DiscountCalculator
     }
 
     /**
-     * @return array{amount: int, discounts: list<AppliedDiscount>}
+     * `categoryPromotionApplied` истинен, когда для позиции выбрана действующая акция,
+     * в том числе если после округления скидка получилась нулевой и в список не попала.
+     *
+     * @return array{amount: int, discounts: list<AppliedDiscount>, categoryPromotionApplied: bool}
      */
     public function applyBeforePromo(Catalog $catalog, Product $product, int $originalTotal, bool $registered): array
     {
         $discounts = [];
         $amount = $originalTotal;
+        $categoryPromotionApplied = false;
 
         $promotion = $this->bestPromotion($catalog, $product);
         if ($promotion !== null) {
+            $categoryPromotionApplied = true;
             $next = Money::applyPercent($amount, $promotion->percent);
             $discount = $amount - $next;
             if ($discount > 0) {
@@ -57,7 +62,11 @@ final class DiscountCalculator
             $amount = $next;
         }
 
-        return ['amount' => $amount, 'discounts' => $discounts];
+        return [
+            'amount' => $amount,
+            'discounts' => $discounts,
+            'categoryPromotionApplied' => $categoryPromotionApplied,
+        ];
     }
 
     private function bestPromotion(Catalog $catalog, Product $product): ?CategoryPromotion
